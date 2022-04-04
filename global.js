@@ -6,3 +6,4 @@ global.width = width;
 global.height = height;
 global.apiKey = 'REMOVED';
 global.baseURL = 'https://yfapi/net';
+global.polyAPI = 'REMOVED'
