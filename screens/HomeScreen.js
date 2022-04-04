@@ -5,6 +5,10 @@ import StockCard from "../components/home/StockCard";
 import { LinearGradient } from 'expo-linear-gradient';
 import {styles} from '../Styles';
 import StockBar from '../components/home/StockBar';
+import HubScreen from './HubScreen';
+import ProfileScreen from './ProfileScreen';
+import SearchScreen from './SearchScreen';
+import WalletScreen from './WalletScreen';
 export default function HomeScreen() {
     return (
       <LinearGradient 
