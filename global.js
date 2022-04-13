@@ -9,3 +9,4 @@ global.baseURL = 'https://yfapi/net';
 global.polyAPI = 'REMOVED';
 global.newsAPI = 'REMOVED';
 global.brandAPI = 'REMOVED';
+global.logoAPI = 'REMOVED';
