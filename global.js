@@ -10,3 +10,6 @@ global.polyAPI = 'REMOVED';
 global.newsAPI = 'REMOVED';
 global.brandAPI = 'REMOVED';
 global.logoAPI = 'REMOVED';
+global.graphQLAPIKey = 'REMOVED';
+global.riteKitKey = 'REMOVED';
+global.brandAPI2 = 'REMOVED';
