@@ -33,3 +33,23 @@ amplifytools.xcconfig
 .secret-*
 **.sample
 #amplify-do-not-edit-end
+
+# Local credentials and service configuration
+.env
+.env.*
+!.env.example
+.npmrc
+.aws/
+*.pem
+*.keystore
+*.pfx
+google-services.json
+GoogleService-Info.plist
+amplify/team-provider-info.json
+/global.js
+
+# Local tooling
+.metro-cache/
+*.tsbuildinfo
+yarn-debug.log*
+yarn-error.log*

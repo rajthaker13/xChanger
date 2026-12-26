@@ -1,65 +1,118 @@
-import React, {useEffect, useState} from 'react';
-import { Text, View, Dimensions, ScrollView, TouchableOpacity, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import '../global';
-import {styles} from '../Styles'
-import TournamentProfilePic from '../components/tournamentInfo/TournamentProfilePic';
-import TournamentInfoHeader from '../components/tournamentInfo/TournamentInfoHeader';
-import TournamentLeaderboard from '../components/tournamentInfo/TournamentLeaderboard';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import StockSlide from '../components/watchList/StockSlide';
 import TourneyHeaderSlide from '../components/watchList/TourneyHeaderSlide';
 import TourneyStockSlide from '../components/watchList/TourneyStockSlide';
-import StockSlide from '../components/watchList/StockSlide';
+import { sampleStocks, sampleLineups } from '../components/watchList/sampleData';
 
-export default function WatchList({route, navigation}) {
-    const [listMode, setListMode] = useState('All')
-    const [pictureList, setPictureList] = useState([])
-    useEffect(() => {
+export default function WatchList({ quoteProvider }) {
+  const [listMode, setListMode] = useState('Stocks');
+  const showStocks = listMode === 'Stocks';
 
-    }, [])
-    return (
-        <ScrollView style={{backgroundColor:'#0A0909'}}>
-          <Text style={styles.tournamentInfoHeaderName}>Watch List</Text>
-          <View style={{flexDirection:'row', justifyContent:'center', marginTop: 15}}>
-            <TouchableOpacity onPress={() => setListMode('All')}>
-              <View style={listMode == 'All' ? styles.watchListChoiceContainerSelected: styles.watchListChoiceContainerUnselected}>
-                <Text style={listMode == 'All' ? styles.watchListChoiceTextSelected: styles.watchListChoiceTextUnselected}>All Stocks</Text>
-              </View>
+  return (
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <Text accessibilityRole="header" style={styles.title}>Watchlist</Text>
+        <Text style={styles.badge}>
+          {showStocks && quoteProvider !== undefined ? 'Provider quotes' : 'Sample data'}
+        </Text>
+      </View>
+      <View accessibilityRole="tablist" style={styles.tabs}>
+        {['Stocks', 'Lineups'].map(mode => {
+          const selected = listMode === mode;
+          return (
+            <TouchableOpacity
+              key={mode}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              aria-selected={selected}
+              onPress={() => setListMode(mode)}
+              style={[styles.tab, selected && styles.activeTab]}
+            >
+              <Text style={[styles.label, selected && styles.activeLabel]}>{mode}</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setListMode('Tourney')}>
-              <View style={listMode == 'Tourney' ? styles.watchListChoiceContainerSelected: styles.watchListChoiceContainerUnselected}>
-                <Text style={listMode == 'Tourney' ? styles.watchListChoiceTextSelected: styles.watchListChoiceTextUnselected}>Tourney Lineups</Text>
-              </View>
-            </TouchableOpacity>
+          );
+        })}
+      </View>
+      <ScrollView key={listMode} contentContainerStyle={styles.content}>
+        {showStocks ? (
+          <View>
+            <View style={styles.columns}>
+              <Text style={styles.column}>Company</Text>
+              <Text style={styles.column}>Price (USD) / Change</Text>
             </View>
-            {listMode == 'All' &&
-               <View style={{marginTop: 30}}>
-                 <StockSlide stockName='AAPL' fullName='Apple' />
-                 <StockSlide stockName='TSLA' fullName='Tesla' />
-                 <StockSlide stockName='NFLX' fullName='Netflix' />
-                 <StockSlide stockName='AMZN' fullName='Amazon' />
-                 <StockSlide stockName='TWTR' fullName='Twitter' />
-                 <StockSlide stockName='RTX' fullName='Raytheon' />
-                 <StockSlide stockName='FL' fullName='Foot Locker'/>
-                 <StockSlide stockName='F' fullName='Ford Motor'/>
-                 <StockSlide stockName='XOM' fullName='Exxon Mobil'/>
-               </View> 
-            }
-          {listMode == 'Tourney' &&
-               <View style={{marginTop: 30}}>
-                 <TourneyHeaderSlide img={require('../assets/images/jpMorgan.png')} name='J.P. Morgan Challenge' rank={235} maxUsers={1000}/>
-                 <TourneyStockSlide stockName='AAPL' fullName='Apple' invested={20} totalInvested={100} />
-                 <TourneyStockSlide stockName='TSLA' fullName='Tesla' invested={50} totalInvested={100}/>
-                 <TourneyStockSlide stockName='NFLX' fullName='Netflix' invested={30} totalInvested={100}/>
-                 <TourneyHeaderSlide img={require('../assets/images/bankOfAmerica.jpeg')} name='BOA Bracket' rank={13} maxUsers={200}/>
-                 <TourneyStockSlide stockName='AMZN' fullName='Amazon' invested={3} totalInvested={5} />
-                 <TourneyStockSlide stockName='TWTR' fullName='Twitter' invested={2} totalInvested={5}/>
-                 <TourneyHeaderSlide img={require('../assets/images/Capital-One-Logo.png')} name='Capital One Cup' rank={3} maxUsers={100}/>
-                 <TourneyStockSlide stockName='RTX' fullName='Raytheon' invested={.05} totalInvested={.1} />
-                 <TourneyStockSlide stockName='FL' fullName='Foot Locker' invested={.02} totalInvested={.1}/>
-                 <TourneyStockSlide stockName='F' fullName='Ford Motor' invested={.02} totalInvested={.1}/>
-                 <TourneyStockSlide stockName='XOM' fullName='Exxon Mobil' invested={.01} totalInvested={.1}/>
-               </View> 
-            }
-        </ScrollView>
-    );
-  }
+            {Object.keys(sampleStocks).map(symbol => (
+              <StockSlide key={symbol} stockName={symbol} quoteProvider={quoteProvider} />
+            ))}
+          </View>
+        ) : (
+          sampleLineups.map(({ holdings, totalInvested, ...tournament }) => (
+            <View key={tournament.name}>
+              <TourneyHeaderSlide {...tournament} />
+              {Object.entries(holdings).map(([symbol, invested]) => (
+                <TourneyStockSlide
+                  key={symbol}
+                  stockName={symbol}
+                  invested={invested}
+                  totalInvested={totalInvested}
+                />
+              ))}
+            </View>
+          ))
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#0A0B0C', paddingTop: 24 },
+  content: { paddingHorizontal: 20, paddingBottom: 20 },
+  header: {
+    marginHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+  },
+  title: { fontSize: 30, fontWeight: '700', color: '#FFFFFF', letterSpacing: -0.6 },
+  badge: {
+    backgroundColor: '#212523',
+    color: '#CFD8D1',
+    fontSize: 13,
+    fontWeight: '500',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  tabs: {
+    marginHorizontal: 20,
+    flexDirection: 'row',
+    backgroundColor: '#1C1E20',
+    marginTop: 18,
+    padding: 4,
+    borderRadius: 26,
+  },
+  tab: {
+    flex: 1,
+    minHeight: 44,
+    paddingVertical: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 22,
+  },
+  activeTab: { backgroundColor: '#55EF77' },
+  label: { fontSize: 16, fontWeight: '600', color: '#D4D6D8' },
+  activeLabel: { color: '#07140B' },
+  columns: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    paddingTop: 20,
+    paddingBottom: 10,
+    borderBottomColor: '#303235',
+    borderBottomWidth: 1,
+  },
+  column: { fontSize: 13, fontWeight: '500', color: '#ADAEB3' },
+});

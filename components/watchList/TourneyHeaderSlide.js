@@ -1,16 +1,36 @@
-import * as React from 'react';
-import {Image, Text, View, TouchableOpacity} from 'react-native';
-import {styles} from '../../Styles';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import React from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-export default function TourneyHeaderSlide(props) {
-    return (
-    <View style={styles.watchListTourneyHeader}>
-        <View style={styles.watchListTourneyProfileContainer}>
-          <Image source={props.img} style={styles.profilePicImage} resizeMode='contain'/>
-        </View>
-        <Text style={styles.watchListTourneyName}>{props.name}</Text>
-        <Text style={styles.watchListTourneyRank}>Rank: {props.rank}/{props.maxUsers}</Text>
+export default function TourneyHeaderSlide({ img, name, rank, maxUsers }) {
+  return (
+    <View style={styles.header}>
+      <Image
+        source={typeof img === 'string' ? { uri: img } : img}
+        style={styles.logo}
+        resizeMode="contain"
+      />
+      <Text accessibilityRole="header" style={styles.name}>{name}</Text>
+      <View style={styles.standing}>
+        <Text style={styles.label}>Rank</Text>
+        <Text style={styles.rank}>{rank} of {maxUsers}</Text>
       </View>
-    )
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    marginTop: 16,
+    backgroundColor: '#19241D',
+    borderRadius: 12,
+  },
+  logo: { width: 40, height: 40, borderRadius: 8, backgroundColor: '#FFFFFF' },
+  name: { flex: 1, paddingHorizontal: 10, fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
+  standing: { alignItems: 'flex-end' },
+  label: { fontSize: 13, color: '#B5C6BA', marginBottom: 3 },
+  rank: { fontSize: 14, fontWeight: '600', color: '#64EB89' },
+});
